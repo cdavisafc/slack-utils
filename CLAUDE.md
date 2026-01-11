@@ -4,10 +4,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a Python utility that syncs Slack thread links from a Slack List to Obsidian weekly notes. The workflow is:
-1. User saves a thread in Slack using `/save-thread` slash command
-2. Thread link gets added to a Slack List
-3. Running `sync_to_obsidian.py` transfers links to the most recent weekly note and removes them from the List
+This is a Python utility that syncs Slack thread links from a private channel to Obsidian weekly notes. The workflow is:
+1. User shares a thread link to a private Slack channel
+2. Running `sync_to_obsidian.py` transfers links to the most recent weekly note
+3. Synced messages are marked with a 📥 emoji to prevent re-processing
 
 ## Commands
 
@@ -25,17 +25,19 @@ python sync_to_obsidian.py
 
 Copy `.env.example` to `.env` and set:
 - `SLACK_BOT_TOKEN` - Bot token from Slack app OAuth page (xoxb-...)
-- `SLACK_LIST_ID` - ID of the Slack List to read from
+- `SLACK_CHANNEL_ID` - ID of the private channel to read from (starts with C)
 - `OBSIDIAN_VAULT_PATH` - Path to Obsidian vault (supports ~)
 - `WEEKLY_NOTES_FOLDER` - Folder within vault containing weekly notes
+
+Required bot scopes: `groups:history`, `reactions:write`
 
 ## Architecture
 
 Single script (`sync_to_obsidian.py`) with these key functions:
-- `get_list_items()` - Fetches items from Slack List via undocumented `slackLists.items.list` API
-- `extract_thread_links()` - Parses list item fields to find Slack URLs
+- `get_unsynced_messages()` - Fetches channel messages without the 📥 emoji
+- `extract_thread_links()` - Parses message text and attachments for Slack URLs
 - `find_most_recent_weekly_note()` - Finds note with latest `YYYY-MM-DD` prefix
 - `append_links_to_note()` - Appends markdown links, skipping duplicates
-- `remove_processed_items()` - Cleans up processed items from Slack List
+- `mark_messages_synced()` - Adds 📥 reaction to processed messages
 
 Weekly notes must have a `YYYY-MM-DD` prefix in their filename to be discovered.
