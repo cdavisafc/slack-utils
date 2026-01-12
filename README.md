@@ -22,8 +22,11 @@ Slack Thread → Share to Channel → sync script → Obsidian Note
 
 1. Go to **OAuth & Permissions**
 2. Under **Scopes → Bot Token Scopes**, add:
-   - `groups:history` - to read messages in private channels
-   - `reactions:write` - to add the 📥 emoji
+   - `groups:history` - read messages from private channels
+   - `channels:read` - get channel names for public channels
+   - `groups:read` - get channel names for private channels
+   - `reactions:write` - add 📥 emoji to mark messages as synced
+   - `reactions:read` - check existing reactions (for --clear flag)
 3. Click **Install to Workspace** and authorize
 
 ### 3. Create a Private Channel
@@ -64,6 +67,12 @@ pip install -r requirements.txt
 1. Find a thread you want to save
 2. Click **...** → **Copy link**
 3. Paste it into your sync channel (or use **Share message** → select the channel)
+4. Optionally add a keyword to categorize the link:
+   - **"todo"** or **"inbox"** → goes to `## Inbox` section
+   - **"watch"**, **"read"**, or **"view"** → goes to `# To watch/read` section
+   - **No keyword** → goes to today's Journal subsection
+
+Text after the keyword becomes the link title (e.g., "todo: review this PR").
 
 ### Syncing to Obsidian
 
@@ -76,15 +85,35 @@ python sync_to_obsidian.py
 The script will:
 1. Read unsynced messages from your channel (those without 📥)
 2. Find the most recent weekly note (by YYYY-MM-DD prefix)
-3. Append new links as `- [message text](url)`
+3. Categorize links and add them to appropriate sections
 4. Add 📥 reaction to mark messages as synced
+
+To clear synced emojis (for re-testing):
+
+```bash
+python sync_to_obsidian.py --clear
+```
 
 ## File Format
 
-Links are appended to your weekly note like this:
+Links are added to different sections based on keywords:
 
+**Inbox section** (for todo/inbox keywords):
 ```markdown
-- [Original message text](https://yourworkspace.slack.com/archives/C123/p456)
+## Inbox
+- [ ] (channel-name) [link title](https://yourworkspace.slack.com/archives/C123/p456)
+```
+
+**To watch/read section** (for watch/read/view keywords):
+```markdown
+# To watch/read
+- [ ] (watch) [link title](https://yourworkspace.slack.com/archives/C123/p456)
+```
+
+**Journal section** (no keyword):
+```markdown
+## Saturday 2026-01-11
+- (channel-name) [your message text](https://yourworkspace.slack.com/archives/C123/p456)
 ```
 
 ## Troubleshooting
